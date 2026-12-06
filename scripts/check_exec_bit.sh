@@ -26,6 +26,11 @@
 #   Every other file is an ENTRYPOINT: it must be 100755 and start with a
 #   shebang.
 #
+#   Each error prints the fix, for example
+#   `chmod +x run.sh && git update-index --chmod=+x run.sh`: `chmod` sets the
+#   working tree and `git update-index` sets the index, so the next `git add`
+#   keeps the new mode on every platform.
+#
 #   Paths listed in scripts/ci/exec_bit_exceptions.txt (one per line,
 #   followed by a reason) are skipped; keep that list short and justified.
 #   The list splits on whitespace, so a path with a space cannot be listed:
@@ -86,6 +91,19 @@ classify() {
 	echo EXEC
 }
 
+# @description Print the command that fixes a file's mode in both the working tree and the index.
+#   `git update-index --chmod` alone changes only the index: where core.fileMode is true (Linux,
+#   macOS), the next `git add` stages the working-tree mode again. `chmod` alone changes only the
+#   working tree, and does nothing where core.fileMode is false (Windows). Both together work on
+#   every platform.
+# @arg $1 string Mode change: +x or -x.
+# @arg $2 string Repository-relative path.
+remedy() {
+	local quoted
+	printf -v quoted '%q' "$2"
+	printf 'chmod %s %s && git update-index --chmod=%s %s' "$1" "${quoted}" "$1" "${quoted}"
+}
+
 is_exception() {
 	[[ -f "${EXCEPTIONS_FILE}" ]] || return 1
 	awk -v p="$1" '!/^[[:space:]]*(#|$)/ && $1 == p {found=1} END {exit !found}' "${EXCEPTIONS_FILE}"
@@ -122,10 +140,10 @@ main() {
 		checked=$((checked + 1))
 		kind="$(classify "${path}")"
 		if [[ "${kind}" == LIB && "${mode}" != 100644 ]]; then
-			log_error "${path}: sourced-only library tracked as ${mode}; expected 100644 (git update-index --chmod=-x)"
+			log_error "${path}: sourced-only library tracked as ${mode}; expected 100644. Fix: $(remedy -x "${path}")"
 			failures=$((failures + 1))
 		elif [[ "${kind}" == EXEC && "${mode}" != 100755 ]]; then
-			log_error "${path}: entrypoint tracked as ${mode}; expected 100755 (git update-index --chmod=+x)"
+			log_error "${path}: entrypoint tracked as ${mode}; expected 100755. Fix: $(remedy +x "${path}")"
 			failures=$((failures + 1))
 		elif [[ "${kind}" == EXEC ]] && ! head -n 1 "${path}" | grep -q '^#!'; then
 			log_error "${path}: entrypoint has no shebang"

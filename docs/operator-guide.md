@@ -63,7 +63,7 @@ After review and required checks pass, version hooks with SemVer tags. Consumers
 
 - Hook fetch fails: check GitHub access and the pinned tag or SHA.
 - `.env` is rejected: keep real values in ignored local files or a secret store; only the documented example names are permitted.
-- Executable-bit check fails: entrypoints need Git mode `100755`; sourced libraries should be `100644`.
+- Executable-bit check fails: entrypoints need Git mode `100755`; sourced libraries should be `100644`. Run the command the error prints, for example `chmod +x run.sh && git update-index --chmod=+x run.sh` (or `-x` for a library), then commit. Both parts are needed: `git update-index --chmod` alone changes only the index, and the next `git add` restores the working-tree mode where `core.fileMode` is true (Linux, macOS); `chmod` alone does nothing where `core.fileMode` is false (Windows).
 - shdoc check fails: add `@file`, `@brief`, `@description`, and `@example` to the header of the executable script.
 - Scanner findings appear: inspect the report and track findings; distinguish them from scanner startup or infrastructure failures.
 - SBOM artifact is missing: inspect the Trivy step and confirm the corresponding backend/frontend path exists in the caller.
