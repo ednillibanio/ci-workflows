@@ -6,8 +6,8 @@ Iteration: [001](README.md). Pull request: #11. Branch: `docs/10-agent-instructi
 
 Rewrite the agent instructions from the base `AGENTS.md` (role, file map, commands, CI checks,
 versioning, workflow, review, approvals, limits), add `CLAUDE.md` importing them, a short
-`CONTRIBUTING.md`, and the `iterations/` structure with its README, backlog and templates. Tracked by
-#10.
+`CONTRIBUTING.md`, and the `iterations/` structure with its README, backlog and templates. Tracked
+by #10.
 
 ## Changes
 

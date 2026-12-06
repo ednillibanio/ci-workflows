@@ -15,7 +15,7 @@ personal projects; [`PROVENANCE.md`](../../PROVENANCE.md) records the source rev
 | Stage | Scope | Pull request | Status |
 | --- | --- | --- | --- |
 | [01 Agent instructions](01-agent-instructions.md) | `AGENTS.md`, `CLAUDE.md`, `CONTRIBUTING.md`, `iterations/` | #11 | done |
-| 02 Repository hygiene and CI | Lint configuration, full pre-commit, split CI, Node 24 action pins, SAST execution-error test through the reusable workflow, `secrets.yml` migration notes | | planned |
+| [02 Repository hygiene and CI](02-hygiene-and-ci.md) | Lint configuration, full pre-commit, split CI, Node 24 action pins, SAST execution-error test through the reusable workflow, `secrets.yml` migration notes | #12 | done |
 | 03 `check-exec-bit` portable fix | Portable `chmod` plus `git update-index` remedy in messages and docs; tests | | planned |
 | 04 Housekeeping and closure | Close #1 and #6, backlog for #5 and #7, closure | | planned |
 

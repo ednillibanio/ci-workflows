@@ -1,6 +1,6 @@
 # Stage NN: title
 
-Iteration: [NNN](README.md). Pull request: #N. Branch: `type/N-topic`.
+Iteration: NNN (link its `README.md`). Pull request: #N. Branch: `type/N-topic`.
 
 ## Scope
 
