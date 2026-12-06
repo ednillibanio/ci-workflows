@@ -52,12 +52,16 @@ Names as shown by `gh pr checks`.
 | Check | Workflow | Runs on |
 | --- | --- | --- |
 | `hygiene` | `ci.yml` | every pull request and push to `main` |
-| `<caller> / <job>` (for example `secrets / gitleaks`) | `test-callers.yml` | pull requests to `main` |
-| `sast-execution-error` | `test-callers.yml` | pull requests to `main` |
-| `title / title` | `test-pr-title.yml` | pull requests to `main` |
+| `secret-scan` | `ci.yml` | every pull request and push to `main` |
+| `pr-title` | `ci.yml` | every pull request |
+| `tests` | `ci.yml` | every pull request and push to `main` |
+| `<caller> / <job>` (for example `secrets / gitleaks`) | `test-callers.yml` | pull requests to `main` and `iteration/**` |
+| `sast-execution-error` | `test-callers.yml` | pull requests to `main` and `iteration/**` |
+| `title / title` | `test-pr-title.yml` | pull requests to `main` and `iteration/**` |
 
-The required checks for `main` are set in the repository ruleset. Renaming a job renames its check:
-keep the names, or ask the maintainer to update the ruleset in the same change.
+The required checks for `main` are set in the repository ruleset; `hygiene` and
+`sast-execution-error` are among them. Renaming a job renames its check: keep the names, or ask the
+maintainer to update the ruleset in the same change.
 
 ## Versions
 

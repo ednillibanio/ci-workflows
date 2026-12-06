@@ -20,11 +20,31 @@ Run `pre-commit install` once per clone and `pre-commit run --all-files` to vali
 
 ## Call reusable workflows
 
-Use full commit SHAs when calling workflows, and pass only the inputs documented in each workflow's `workflow_call` declaration. For the initial workflow set, pin commit `d9e8db92a2a88f5a69460d9d635bc25adf37432e`; use the reviewed commit that adds later fixes when a workflow contract changes. Use `pull_request` callers without secrets. Workflows that inspect caller files check out `github.repository`, which is the caller repository in the called workflow context. The PR-title workflow reads pull request metadata and does not check out code. Restrict caller permissions to the minimum required. The secret-scan caller job needs `contents: read` and `pull-requests: read`: on pull requests, gitleaks-action lists the pull request commits through the API, which fails with HTTP 403 in private repositories without the second scope. `.github/workflows/test-callers.yml` exercises each reusable workflow on pull requests to `main` and can also be run with `workflow_dispatch`; the PR-title caller runs on its documented pull-request event types.
+Use full commit SHAs when calling workflows, and pass only the inputs documented in each workflow's `workflow_call` declaration. Pin commit `5f600f1e41518ce9cf51092a33e81e4248401795` or a later reviewed commit on `main`; earlier commits, including `d9e8db92a2a88f5a69460d9d635bc25adf37432e`, lack the `pull-requests: read` scope in `secrets.yml`. Use `pull_request` callers without secrets. Workflows that inspect caller files check out `github.repository`, which is the caller repository in the called workflow context, without persisting credentials. The PR-title workflow reads pull request metadata and does not check out code. Restrict caller permissions to the minimum required.
 
-The backend workflow starts PostgreSQL 16 and Redis 7 service containers for tests that connect to `localhost:5432` and `localhost:6379`. PostgreSQL uses the test-only database `saplnext_test` with the `sapl` user and password; do not use these values outside disposable CI services. Semgrep runs `semgrep scan --no-error`, so findings are informational while installation, rule configuration, and scanner execution errors still fail the workflow. Findings are uploaded as the `semgrep-report` artifact. The `scan-path` and `config` inputs support focused scans and the test caller.
+The secret-scan caller job needs `contents: read` and `pull-requests: read`:
 
-Workflows cover hygiene, history-wide secret scanning, pull request titles, Maven tests, pnpm build/lint/test, Semgrep, Trivy dependency scanning and separate backend/frontend CycloneDX SBOM artifacts. Findings in SAST and dependency scans are informational initially; scanner execution errors should fail the job. The SAST caller test checks both a finding report and that invalid configuration fails.
+```yaml
+jobs:
+  secrets:
+    permissions:
+      contents: read
+      pull-requests: read
+    uses: ednillibanio/ci-workflows/.github/workflows/secrets.yml@<full-commit-sha>
+```
+
+The scope is needed for every event that runs the caller, not only `pull_request`: `secrets.yml` declares it, and a called workflow cannot hold more permissions than its caller job grants, so a caller that restricts its token permissions (as recommended) without granting this scope fails before the scan starts, on `push` and `workflow_dispatch` as well as `pull_request`. On pull requests, gitleaks-action also uses the scope to list the pull request commits; without it that request fails with HTTP 403 in private repositories.
+
+`.github/workflows/test-callers.yml` exercises each reusable workflow on pull requests to `main` and to `iteration/**` branches, and can also be run with `workflow_dispatch`; the PR-title caller runs on its documented pull-request event types.
+
+### Migration notes
+
+- **From `d9e8db9` or earlier to `5f600f1` or later**: bump the SHA and add `pull-requests: read` to the secret-scan caller job in the same change. With restricted caller permissions, bumping the SHA alone breaks the secret scan on every event; adding the scope alone is harmless but keeps the old workflow.
+- **Node 24 actions**: every action in the reusable workflows runs on Node 24 from the commit that closes iteration 001. Self-hosted runners need Actions Runner 2.327.1 or later; GitHub-hosted runners need no change. `hygiene.yml` installs pre-commit with pip instead of `pre-commit/action`; its input is unchanged.
+
+The backend workflow starts PostgreSQL 16 and Redis 7 service containers for tests that connect to `localhost:5432` and `localhost:6379`. PostgreSQL uses the test-only database `saplnext_test` with the `sapl` user and password; do not use these values outside disposable CI services. Semgrep runs `semgrep scan --no-error`, so findings are informational while installation, rule configuration, and scanner execution errors still fail the workflow. Findings are uploaded as the `semgrep-report` artifact. The `scan-path` and `config` inputs support focused scans and the test caller. The `expect-scan-error` input is for this repository's tests only: it inverts the scan result and skips the report upload.
+
+Workflows cover hygiene, history-wide secret scanning, pull request titles, Maven tests, pnpm build/lint/test, Semgrep, Trivy dependency scanning and separate backend/frontend CycloneDX SBOM artifacts. Findings in SAST and dependency scans are informational initially; scanner execution errors should fail the job. The SAST caller tests check both a finding report and, through `sast.yml` with an invalid configuration, that scanner errors fail.
 
 ## Develop and validate
 
@@ -35,7 +55,7 @@ From the repository root, run:
 pre-commit run --all-files
 ```
 
-The hook tests create disposable Git repositories and check passing and failing cases. YAML syntax and workflow semantics should be checked with `actionlint` before review. CI validates the same hook tests. A green local test does not prove a GitHub-hosted reusable workflow works; invoke the test callers and inspect their outputs and artifacts.
+The hook tests create disposable Git repositories and check passing and failing cases. The pre-commit configuration also runs gitleaks, editorconfig-checker, markdownlint, lychee (offline relative links and anchors), ShellCheck, shell syntax, yamllint and actionlint; ShellCheck and lychee run in containers and need a running Docker engine. CI runs both in its `hygiene` and `tests` jobs, plus a history-wide `secret-scan` and a `pr-title` check. A green local test does not prove a GitHub-hosted reusable workflow works; invoke the test callers and inspect their outputs and artifacts.
 
 ## Version and troubleshooting
 
