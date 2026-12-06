@@ -19,6 +19,9 @@ jobs:
     with:
       pre-commit-config: .pre-commit-config.yaml
   secrets:
+    permissions:
+      contents: read
+      pull-requests: read
     uses: ./.github/workflows/secrets.yml
   sast:
     uses: ./.github/workflows/sast.yml
