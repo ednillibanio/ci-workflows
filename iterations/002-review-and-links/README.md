@@ -24,8 +24,8 @@ pins in one place.
 As recorded on #21: the maintainer's agreement covers every stage within the scope above (branches,
 commits, pushes, stage pull requests into the integration branch, their merges, reviews, in-scope
 fixes, issue comments and delegation issues in consumer repositories). The maintainer confirms, in
-one question at the end, the final merge into `main`, the tag `v0.2.0`, reinstalling
-`~/.local/bin/codex-review` from this repository, and any repository setting.
+one question at the end, the final merge into `main`, the tag `v0.2.0`, reinstalling the
+maintainer's local `codex-review` from this repository, and any repository setting.
 
 ## Closure
 

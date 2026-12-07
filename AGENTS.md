@@ -108,7 +108,8 @@ documentation audit because their fixes can change the text the audit checks.
    follow the change. For workflow changes, confirm permissions are minimal, actions are pinned by
    full SHA with a version comment, and no secret reaches untrusted pull request code.
 3. **Code reviews.** Run a code review (`/code-review` in Claude Code) and a Codex review
-   (`codex review --base origin/<base>`), each when the tool is available.
+   (`codex review --base origin/<base>`), each when the tool is available. Iteration 002 ports the
+   `codex-review` tool here (#7); if it replaces this command, this step names it.
 4. **Fixes.** Fix the findings, or record why one is deferred, then run step 1 again.
 5. **Documentation audit, last.** When the diff changes documentation and the
    `technical-documentation` skill is available, run its full audit on the final text of those
@@ -116,7 +117,10 @@ documentation audit because their fixes can change the text the audit checks.
 6. **Record.** The pull request body lists each review, its findings and what was fixed or deferred.
    A review that did not run is stated as not run, with the reason.
 
-Before merging, confirm that no commit landed after the reviews without going through steps 1–4.
+A commit pushed after the pull request opens, such as a CI fix or a requested change, goes through
+the same steps for its own diff: checks, diff read and code reviews, then the documentation audit if
+it changes documentation, and a line in the pull request body. Fix commits from steps 4 and 5 only
+re-run step 1. Before merging, confirm that every commit on the branch is covered.
 
 ## Approvals
 
@@ -147,8 +151,9 @@ allowed too, linked back the same way, and an agent may edit a comment it wrote 
 these needs separate approval.
 
 Without an explicit request from the maintainer, never change another repository: no branches,
-commits, pushes, pull requests, merges, tags, releases, settings, or edits and closures of existing
-issues. That repository's own session does the work. If its own rules are stricter, follow them.
+commits, pushes, new pull requests, merges, tags, releases, settings, or edits and closures of
+existing issues and pull requests, apart from the agent's own comments. That repository's own
+session does the work. If its own rules are stricter, follow them.
 
 Consumer impact, such as a new SHA to pin or a new permission on a caller job, is documented in the
 [migration notes](docs/operator-guide.md#migration-notes) here and delegated to each affected

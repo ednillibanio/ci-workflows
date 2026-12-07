@@ -30,9 +30,27 @@ this stage ran.
 
 ## Review
 
-Pending.
+Run in the order this stage sets.
+
+- Diff read against `origin/iteration/002-review-and-links`: only #18, #16 and the iteration files;
+  no secrets or internal data.
+- Codex review (`codex review --base origin/iteration/002-review-and-links`): no findings.
+- `/code-review` (medium): seven findings, all fixed.
+  - The pre-merge check contradicted steps 4 and 5 and skipped the audit and the record for late
+    commits. Rewritten: a commit pushed after the pull request opens goes through the same steps
+    for its own diff; fix commits from steps 4 and 5 only re-run step 1.
+  - The never-list for other repositories still forbade editing existing issues without the
+    own-comment exception, and did not cover existing pull requests. Both added.
+  - The iteration README named a local install path. Replaced with a neutral description.
+  - Step 3 did not say how it relates to the `codex-review` port. A sentence now says stage 03 may
+    rename the command.
+  - This record had no review results; filled in here.
+- `technical-documentation` audit, last, with `references/general.md`: one line over the 100-column
+  wrap (fixed); the `#7` reference in step 3 is temporary (follow-up below); commands checked
+  against `codex review --help` and the `AGENTS.md#review` anchor resolves.
 
 ## Follow-ups
 
+- Stage 05: replace the `#7` sentence in step 3 of the Review section with the final command.
 - Link ednillibanio/app-catalog#26 and #27 from `AGENTS.md` once they merge (recorded on #16 and
   #18).
