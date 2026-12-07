@@ -74,9 +74,9 @@ branch. Tags follow SemVer:
   configuration.
 
 A published tag is never moved or deleted. Create a tag only on explicit request, after the merge
-and with green CI on `main`. After each tag, update the
+and with green CI on `main`. After each tag, open a pull request that updates the
 [current pins](docs/operator-guide.md#current-pins) in the operator guide, the only place that
-names them. Record any caller change (for example a new permission) in the
+names the recommended pins (the migration notes name historical commits only). Record any caller change (for example a new permission) in the
 [migration notes](docs/operator-guide.md#migration-notes) in the change that introduces it.
 
 ## Workflow
