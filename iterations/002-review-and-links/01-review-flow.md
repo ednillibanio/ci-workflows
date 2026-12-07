@@ -26,7 +26,7 @@ this stage ran.
 | --- | --- |
 | `./tests/test_hooks.sh` | 19 cases passed |
 | `pre-commit run --all-files` | passed |
-| CI on the pull request | pending |
+| CI on the pull request | all 16 checks green on #22 |
 
 ## Review
 
