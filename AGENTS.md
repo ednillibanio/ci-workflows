@@ -99,15 +99,24 @@ stage branches merge into `iteration/<NNN>-<slug>`, which merges into `main` onc
 
 ## Review
 
-Before opening a pull request and before merging:
+Before opening a pull request, run these steps in this order. Code reviews come before the
+documentation audit because their fixes can change the text the audit checks.
 
-1. Run `./tests/test_hooks.sh` and `pre-commit run --all-files`.
-2. Read the whole diff (`git diff origin/<base>...HEAD`). Confirm it covers only the issue, has no
-   secret or internal data, and that `README.md`, the operator guide and this file follow the change.
-3. For workflow changes, confirm permissions are minimal, actions are pinned by full SHA with a
-   version comment, and no secret reaches untrusted pull request code.
-4. If the diff changes documentation and the `technical-documentation` skill is available, run its
-   audit on those files and record the findings in the pull request.
+1. **Checks.** Run `./tests/test_hooks.sh` and `pre-commit run --all-files`.
+2. **Diff read.** Read the whole diff (`git diff origin/<base>...HEAD`). Confirm it covers only the
+   issue, has no secret or internal data, and that `README.md`, the operator guide and this file
+   follow the change. For workflow changes, confirm permissions are minimal, actions are pinned by
+   full SHA with a version comment, and no secret reaches untrusted pull request code.
+3. **Code reviews.** Run a code review (`/code-review` in Claude Code) and a Codex review
+   (`codex review --base origin/<base>`), each when the tool is available.
+4. **Fixes.** Fix the findings, or record why one is deferred, then run step 1 again.
+5. **Documentation audit, last.** When the diff changes documentation and the
+   `technical-documentation` skill is available, run its full audit on the final text of those
+   files. Fix what is in scope, then run step 1 again.
+6. **Record.** The pull request body lists each review, its findings and what was fixed or deferred.
+   A review that did not run is stated as not run, with the reason.
+
+Before merging, confirm that no commit landed after the reviews without going through steps 1–4.
 
 ## Approvals
 
@@ -133,8 +142,9 @@ Any public repository, such as an upstream action, may be read. Other repositori
 maintainer, consumers included, may also be analyzed: files, issues, pull requests, CI runs and
 logs. Work they need is delegated by opening an issue there, with the context, what to do and when
 it is done, linked back to the issue here; record the new issue's link in the issue or pull request
-here as well. Comments on existing issues in the maintainer's repositories are allowed too, linked
-back the same way. Neither needs separate approval.
+here as well. Comments on existing issues and pull requests in the maintainer's repositories are
+allowed too, linked back the same way, and an agent may edit a comment it wrote itself. None of
+these needs separate approval.
 
 Without an explicit request from the maintainer, never change another repository: no branches,
 commits, pushes, pull requests, merges, tags, releases, settings, or edits and closures of existing

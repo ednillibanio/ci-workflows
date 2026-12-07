@@ -14,9 +14,11 @@ repositories pin, so every change is a change to a public contract. The full rul
    pre-commit run --all-files
    ```
 
-4. Open a pull request whose title follows Conventional Commits. Describe what changed, why, how
-   you tested it, and reference the issue.
-5. Pin actions by full commit SHA with a version comment, and grant workflows only the permissions
+4. Review the change in the order set in [`AGENTS.md`](AGENTS.md#review): checks, a full diff
+   read, code reviews, fixes, and the documentation audit last.
+5. Open a pull request whose title follows Conventional Commits. Describe what changed, why, how
+   you tested it, which reviews ran and what they found, and reference the issue.
+6. Pin actions by full commit SHA with a version comment, and grant workflows only the permissions
    they need. Never pass secrets to code from an untrusted pull request.
 
 Write in English. Do not add secrets or internal data: the repository is public. The maintainer
