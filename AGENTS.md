@@ -24,6 +24,7 @@ in English. Source material ported from other repositories is translated and rec
 | `scripts/check_exec_bit.sh` | Source of `check-exec-bit`. Keep its tab indentation. |
 | `scripts/check_shdoc.sh` | Source of `check-shdoc`. |
 | `tests/test_hooks.sh` | Hook tests in disposable Git repositories. |
+| `scripts/codex-review/` | The `codex-review` helper: read-only Codex review with a verdict, its installer, offline tests and brief template. |
 | `.github/workflows/*.yml` | Reusable workflows (`workflow_call`) and this repository's own CI. |
 | `.github/workflows/test-callers.yml`, `test-pr-title.yml` | Test callers that run each reusable workflow on pull requests to `main`. |
 | `.github/test-fixtures/`, `tests/fixtures/` | Inputs for the test callers. |
@@ -40,10 +41,12 @@ pre-commit install   # once per clone; install pre-commit first (brew install pr
 | Task | Command |
 | --- | --- |
 | Hook tests | `./tests/test_hooks.sh` |
+| `codex-review` tests | `bash scripts/codex-review/test_codex_review.sh` |
 | Repository checks | `pre-commit run --all-files` |
 
-Run both before every commit that changes `scripts/`, `tests/`, `.pre-commit-hooks.yaml` or a
-workflow. CI runs the same commands.
+Run the hook tests and the repository checks before every commit that changes `scripts/`, `tests/`, `.pre-commit-hooks.yaml` or a
+workflow, and the `codex-review` tests as well when `scripts/codex-review/` changes. CI runs all
+three.
 
 ## CI checks
 
@@ -104,7 +107,8 @@ stage branches merge into `iteration/<NNN>-<slug>`, which merges into `main` onc
 Before opening a pull request, run these steps in this order. Code reviews come before the
 documentation audit because their fixes can change the text the audit checks.
 
-1. **Checks.** Run `./tests/test_hooks.sh` and `pre-commit run --all-files`.
+1. **Checks.** Run `./tests/test_hooks.sh` and `pre-commit run --all-files`, plus
+   `bash scripts/codex-review/test_codex_review.sh` when `scripts/codex-review/` changes.
 2. **Diff read.** Read the whole diff (`git diff origin/<base>...HEAD`). Confirm it covers only the
    issue, has no secret or internal data, and that `README.md`, the operator guide and this file
    follow the change. For workflow changes, confirm permissions are minimal, actions are pinned by
