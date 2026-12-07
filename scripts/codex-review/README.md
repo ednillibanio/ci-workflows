@@ -10,13 +10,13 @@ other repositories.
 
 What it enforces:
 
-- `codex exec --sandbox read-only` in the worktree; HEAD and
-  `git status --porcelain` are compared before and after, and any change
-  fails the review;
+- `codex exec --sandbox read-only` in the worktree; HEAD, `git status`,
+  the staged and unstaged diffs and the contents of untracked files are
+  compared before and after, and any change fails the review;
 - an allowlisted environment for Codex (see [Variables](#variables)): no
   GitHub tokens and no cloud or infrastructure credentials reach it;
 - a fixed preamble before the brief (read-only rules, branch/HEAD/base,
-  finding format, verdict line);
+  scope including uncommitted changes, finding format, verdict line);
 - a verdict: the last non-empty line of the answer must be exactly
   `VERDICT: APPROVE` or `VERDICT: CHANGES REQUESTED`;
 - records inside the reviewed worktree, in `.agent-runs/codex-reviews/`,

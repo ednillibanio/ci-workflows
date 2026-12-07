@@ -10,8 +10,9 @@
 #   - codex exec runs with --sandbox read-only in the worktree, with an
 #     allowlisted environment (no GitHub tokens and no cloud or
 #     infrastructure credentials reach Codex);
-#   - HEAD and `git status --porcelain` are compared before and after the
-#     run; any change fails the review (exit 3);
+#   - HEAD, `git status --porcelain`, the index, tracked changes and the
+#     contents of untracked files are compared before and after the run; any
+#     change fails the review (exit 3);
 #   - a fixed preamble (read-only rules, base/HEAD, finding format, verdict
 #     line) is prepended to the brief;
 #   - the last non-empty line of the answer must be exactly
@@ -64,6 +65,7 @@ WORKTREE=""
 BRIEF=""
 TOPIC=""
 BASE="main"
+BRIEF_TEXT=""
 
 log_info() { echo "[INFO] $*"; }
 log_error() { echo "[ERROR] $*" >&2; }
@@ -155,6 +157,9 @@ validate_args() {
     [[ -f "${BRIEF}" && -s "${BRIEF}" ]] || die "Brief file missing or empty: ${BRIEF}"
   elif [[ -t 0 ]]; then
     die "No brief: pass --brief <file> or pipe the brief on stdin."
+  else
+    BRIEF_TEXT="$(cat)"
+    [[ -n "${BRIEF_TEXT//[[:space:]]/}" ]] || die "Brief on stdin is empty."
   fi
 
   command -v codex >/dev/null 2>&1 || die "codex is not on PATH."
@@ -178,15 +183,24 @@ validate_args() {
     die ".agent-runs/ is not ignored by git in ${WORKTREE}; add '/.agent-runs/' to its .gitignore."
 }
 
+# State of the worktree: HEAD, status, the staged and unstaged diffs, and the
+# contents of untracked, non-ignored files. Hashing the diffs catches a new
+# edit to a file that was already modified, which status alone misses.
 snapshot() {
   git -C "${WORKTREE}" rev-parse HEAD
-  git -C "${WORKTREE}" status --porcelain
+  git -C "${WORKTREE}" status --porcelain --untracked-files=all
+  git -C "${WORKTREE}" diff --cached --binary | git hash-object --stdin
+  git -C "${WORKTREE}" diff --binary | git hash-object --stdin
+  git -C "${WORKTREE}" ls-files -z --others --exclude-standard |
+    xargs -0 git -C "${WORKTREE}" hash-object --
 }
 
 # Next review round for TOPIC: highest existing NNN + 1.
 next_round() {
   local dir="$1" max=0 f n
-  for f in "${dir}"/*-"${TOPIC}"-[0-9][0-9][0-9].brief.md; do
+  # Anchor on the full stamp so that topic "x" does not count rounds of "y-x".
+  # The stamp is YYYYMMDD_HHMMSS.
+  for f in "${dir}"/[0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]_[0-9][0-9][0-9][0-9][0-9][0-9]-"${TOPIC}"-[0-9][0-9][0-9].brief.md; do
     [[ -e "${f}" ]] || continue
     n="${f%.brief.md}"
     n="${n##*-}"
@@ -206,15 +220,16 @@ You are an independent, read-only reviewer of this git worktree.
 
 Rules:
 - Do not create, edit or delete files. Do not run git commit, stash,
-  checkout, reset, add or any command that changes the working tree. HEAD and
-  \`git status --porcelain\` are compared after the run; any change fails the
-  review.
+  checkout, reset, add or any command that changes the working tree. HEAD,
+  the index and the working tree are compared after the run; any change fails
+  the review.
 - The sandbox has no network: GitHub issues and pull requests are not
   reachable. Rely on the brief for that context.
 
 Target: branch ${branch}, HEAD ${head}, base ${BASE} (${base_sha}).
 Changes under review: \`git log ${BASE}..HEAD\` and \`git diff ${BASE}...HEAD\`,
-unless the brief narrows the scope.
+plus any uncommitted changes (\`git status\`, \`git diff HEAD\` and untracked
+files), unless the brief narrows the scope.
 
 Answer format:
 - Findings grouped by severity (high, medium, low), each with file:line and a
@@ -229,7 +244,7 @@ ${VERDICT_CHANGES}
 --- Brief ---
 
 EOF
-    if [[ -n "${BRIEF}" ]]; then cat "${BRIEF}"; else cat; fi
+    if [[ -n "${BRIEF}" ]]; then cat "${BRIEF}"; else printf '%s\n' "${BRIEF_TEXT}"; fi
   } >"${out}"
 }
 
@@ -246,7 +261,8 @@ run_codex() {
   for var in "${ENV_ALLOWLIST[@]}"; do
     [[ -n "${!var+x}" ]] && env_args+=("${var}=${!var}")
   done
-  env -i "${env_args[@]}" "${codex_bin}" exec --sandbox read-only \
+  # The +-expansion keeps an empty array safe under set -u in Bash < 4.4.
+  env -i ${env_args[@]+"${env_args[@]}"} "${codex_bin}" exec --sandbox read-only \
     -C "${WORKTREE}" --ephemeral -o "${answer}" - <"${prompt}" >"${log}" 2>&1
 }
 

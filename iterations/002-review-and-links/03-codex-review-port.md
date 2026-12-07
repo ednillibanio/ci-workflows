@@ -11,15 +11,19 @@ machine wait for the maintainer's confirmation at the end of the iteration.
 
 ## Changes
 
-- `scripts/codex-review/`: the five files from the source revision in `PROVENANCE.md`, where the helper
-  matched the maintainer's installed copy byte for byte. Adaptations:
+- `scripts/codex-review/`: the five files from the source revision in `PROVENANCE.md`, where
+  the helper matched the maintainer's installed copy byte for byte. Adaptations:
   - default base `lab` changed to `main` (script, usage, README, tests);
   - organization-specific credential names and example paths replaced with generic ones; the
     credential-filter test now checks `TF_VAR_*` and `AWS_*` alongside `GH_TOKEN`;
   - tests made portable to macOS: BSD `stat` fallbacks, `wc -l` padding, and the physical temp path
     behind `/var` → `/private/var`;
   - README rewritten for this repository: supported platforms, the review order in `AGENTS.md`,
-    the CI jobs that run and lint it.
+    the CI jobs that run and lint it;
+  - fixes from the stage reviews (see Review): the worktree check covers content, the default
+    scope includes uncommitted changes, an empty brief on stdin is rejected, review rounds are
+    counted per exact topic, `install.sh` accepts `--install-dir <dir>`, and an empty
+    environment works under Bash 3.2.
 - `.github/workflows/ci.yml`: the `tests` job also runs `test_codex_review.sh`. No job or check was
   renamed.
 - `AGENTS.md`: file map row, command row, and the checks step of the review runs the
@@ -32,15 +36,33 @@ machine wait for the maintainer's confirmation at the end of the iteration.
 
 | Command | Result |
 | --- | --- |
-| `bash scripts/codex-review/test_codex_review.sh` (Bash 5.3, macOS) | 54 passed, 0 failed |
-| Same, with Bash 3.2 first in `PATH` | 54 passed, 0 failed |
+| `bash scripts/codex-review/test_codex_review.sh` (Bash 5.3, macOS) | 66 passed, 0 failed |
+| Same, with Bash 3.2 first in `PATH` | 66 passed, 0 failed |
 | `./tests/test_hooks.sh` | 19 cases passed |
 | `pre-commit run --all-files` | passed, ShellCheck included |
 | CI on the pull request | |
 
 ## Review
 
-Pending.
+- Diff read against `origin/iteration/002-review-and-links`: only #7; no secrets or internal data;
+  no source organization name outside `PROVENANCE.md`.
+- Codex review (`codex review --base origin/iteration/002-review-and-links`): two findings in the
+  helper's guarantees, both inherited from the source and both fixed here.
+  - P1: the default scope covered only commits, so uncommitted changes could be approved unseen.
+    The preamble now includes `git status`, `git diff HEAD` and untracked files.
+  - P2: comparing `git status --porcelain` missed a new edit to an already-modified or untracked
+    file. The snapshot now hashes the staged and unstaged diffs and the untracked files. New tests
+    cover both cases and staging; with the old snapshot they fail (checked).
+- `/code-review` (medium): six findings. The first repeated Codex P2 (fixed above); the other five
+  were fixed with tests:
+  - review rounds of topic `x` counted records of topic `y-x`: the glob is anchored on the full
+    stamp;
+  - an empty brief on stdin ran a review with no context: now exit 1;
+  - `install.sh --install-dir <dir>` was rejected: both forms are accepted;
+  - an empty environment array failed under `set -u` in Bash 3.2: guarded expansion;
+  - exit 4 for a missing answer was untested: new fake-codex mode and test.
+- Ignored files are outside the worktree check, by design: the records directory is ignored and is
+  written during the run.
 
 ## Follow-ups
 

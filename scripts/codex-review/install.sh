@@ -28,7 +28,7 @@ usage() {
 Usage: $(basename "$0") [options]
 
 Options:
-      --install-dir=<dir>  install directory (default: ${INSTALL_DIR})
+      --install-dir <dir>  install directory (default: ${INSTALL_DIR})
       --dry-run            print actions without executing
   -h, --help               show this help
 EOF
@@ -48,6 +48,11 @@ parse_args() {
       --install-dir=*)
         INSTALL_DIR="${1#*=}"
         shift
+        ;;
+      --install-dir)
+        [[ $# -ge 2 && -n "$2" ]] || die "Missing value for --install-dir"
+        INSTALL_DIR="$2"
+        shift 2
         ;;
       --dry-run)
         DRY_RUN="true"

@@ -68,7 +68,11 @@ case "${mode}" in
   trailing) printf 'VERDICT: APPROVE  \n' >"${out}" ;;
   crlf) printf 'No findings.\r\nVERDICT: CHANGES REQUESTED\r\n' >"${out}" ;;
   mutate) touch "${dir}/sneaky.txt"; printf 'VERDICT: APPROVE\n' >"${out}" ;;
+  editdirty) echo "more" >>"${dir}/a.sh"; printf 'VERDICT: APPROVE\n' >"${out}" ;;
+  edituntracked) echo "more" >>"${dir}/notes.txt"; printf 'VERDICT: APPROVE\n' >"${out}" ;;
+  stage) git -C "${dir}" add a.sh; printf 'VERDICT: APPROVE\n' >"${out}" ;;
   fail) echo "boom" >&2; exit 7 ;;
+  noanswer) : ;;
 esac
 FAKE
 chmod +x "${WORK}/bin/codex"
@@ -112,6 +116,7 @@ assert_eq "approve: brief, log and answer saved" "${#files[@]}" "3"
 prompt="$(cat "${WORK}/prompt.seen")"
 assert_contains "approve: preamble names the base" "${prompt}" "base main ("
 assert_contains "approve: preamble asks for the verdict" "${prompt}" "VERDICT: CHANGES REQUESTED"
+assert_contains "approve: scope includes uncommitted changes" "${prompt}" "git diff HEAD"
 assert_contains "approve: brief appended" "${prompt}" "Review a.sh."
 assert_contains "approve: codex ran in the worktree" "$(cat "${RECORDS}"/*-t1-001.log)" "dir=${REPO}"
 dump="$(cat "${WORK}/env.dump")"
@@ -160,6 +165,20 @@ assert_eq "worktree changed: exit 3" "${RC}" "3"
 assert_contains "worktree changed: error" "${OUT}" "Worktree changed"
 rm -f "${REPO}/sneaky.txt"
 
+# A worktree that is already dirty: status alone would not see these changes.
+echo "dirty" >>"${REPO}/a.sh"
+echo "draft" >"${REPO}/notes.txt"
+run approve --cd "${REPO}" --brief "${WORK}/brief.md" --topic t8
+assert_eq "dirty worktree, untouched: exit 0" "${RC}" "0"
+run editdirty --cd "${REPO}" --brief "${WORK}/brief.md" --topic t8
+assert_eq "edit to a modified file: exit 3" "${RC}" "3"
+run edituntracked --cd "${REPO}" --brief "${WORK}/brief.md" --topic t8
+assert_eq "edit to an untracked file: exit 3" "${RC}" "3"
+run stage --cd "${REPO}" --brief "${WORK}/brief.md" --topic t8
+assert_eq "staging a file: exit 3" "${RC}" "3"
+git -C "${REPO}" reset -q --hard
+rm -f "${REPO}/notes.txt"
+
 # --- preconditions ------------------------------------------------------------------
 NOIGN="${WORK}/noign"
 new_repo "${NOIGN}" no
@@ -181,6 +200,17 @@ run approve --cd "${WORK}" --brief "${WORK}/brief.md"
 assert_eq "not a git repo: exit 1" "${RC}" "1"
 run approve --cd "${REPO}" --brief "${WORK}/missing.md"
 assert_eq "missing brief: exit 1" "${RC}" "1"
+run approve --cd "${REPO}"
+assert_eq "empty brief on stdin: exit 1" "${RC}" "1"
+assert_contains "empty brief on stdin: error" "${OUT}" "Brief on stdin is empty"
+# Records of topic "x-t9" must not advance the rounds of topic "t9".
+run approve --cd "${REPO}" --brief "${WORK}/brief.md" --topic x-t9
+run approve --cd "${REPO}" --brief "${WORK}/brief.md" --topic t9
+r9=("${RECORDS}"/*-t9-001.md)
+assert_eq "round: suffix topic counted apart" "${#r9[@]}" "2"
+run noanswer --cd "${REPO}" --brief "${WORK}/brief.md" --topic t10
+assert_eq "no answer: exit 4" "${RC}" "4"
+assert_contains "no answer: error" "${OUT}" "Codex wrote no answer"
 run approve --cd "${REPO}" --brief "${WORK}/brief.md" --base no-such-ref
 assert_eq "unknown base: exit 1" "${RC}" "1"
 run approve --help
@@ -211,6 +241,10 @@ RC=0
 OUT="$("${INSTALL}" --install-dir="${DEST}" 2>&1)" || RC=$?
 assert_contains "install drift: updated" "${OUT}" "Updating ${DEST}/codex-review"
 assert_eq "install drift: identical again" "$(cmp -s "${REVIEW}" "${DEST}/codex-review" && echo same)" "same"
+RC=0
+OUT="$("${INSTALL}" --install-dir "${WORK}/dest2" 2>&1)" || RC=$?
+assert_eq "install, space-separated dir: exit 0" "${RC}" "0"
+assert_eq "install, space-separated dir: installed" "$([[ -x "${WORK}/dest2/codex-review" ]] && echo yes)" "yes"
 RC=0
 OUT="$("${INSTALL}" --bogus 2>&1)" || RC=$?
 assert_eq "install unknown flag: exit 1" "${RC}" "1"
