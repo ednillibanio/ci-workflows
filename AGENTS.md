@@ -125,4 +125,20 @@ Never, without explicit request:
 - create, move or delete a tag;
 - change repository settings on GitHub;
 - commit secrets, environment configuration or internal data;
-- act on another repository.
+- change another repository (see below).
+
+## Other repositories
+
+Any public repository, such as an upstream action, may be read. Other repositories of the
+maintainer, consumers included, may also be analyzed: files, issues, pull requests, CI runs and
+logs. Work they need is delegated by opening an issue there, with the context, what to do and when
+it is done, linked back to the issue here; record the new issue's link in the issue or pull request
+here as well. Opening that issue needs no separate approval.
+
+Without an explicit request from the maintainer, never change another repository: no branches,
+commits, pushes, pull requests, merges, tags, releases, settings, or edits and closures of existing
+issues. That repository's own session does the work. If its own rules are stricter, follow them.
+
+Consumer impact, such as a new SHA to pin or a new permission on a caller job, is documented in the
+[migration notes](docs/operator-guide.md#migration-notes) here and delegated to each affected
+consumer with an issue in its repository.
