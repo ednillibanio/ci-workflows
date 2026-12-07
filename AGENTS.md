@@ -133,7 +133,8 @@ Any public repository, such as an upstream action, may be read. Other repositori
 maintainer, consumers included, may also be analyzed: files, issues, pull requests, CI runs and
 logs. Work they need is delegated by opening an issue there, with the context, what to do and when
 it is done, linked back to the issue here; record the new issue's link in the issue or pull request
-here as well. Opening that issue needs no separate approval.
+here as well. Comments on existing issues in the maintainer's repositories are allowed too, linked
+back the same way. Neither needs separate approval.
 
 Without an explicit request from the maintainer, never change another repository: no branches,
 commits, pushes, pull requests, merges, tags, releases, settings, or edits and closures of existing
