@@ -83,6 +83,15 @@ run_cmd() {
   "$@"
 }
 
+# Warn, without failing, when the install directory or codex is not on PATH.
+warn_environment() {
+  case ":${PATH}:" in
+    *":${INSTALL_DIR}:"*) ;;
+    *) log_warn "${INSTALL_DIR} is not on PATH." ;;
+  esac
+  command -v codex >/dev/null 2>&1 || log_warn "codex is not on PATH; codex-review needs it at run time."
+}
+
 main() {
   parse_args "$@"
   validate_args
@@ -90,6 +99,7 @@ main() {
   local target="${INSTALL_DIR}/codex-review"
   if [[ -x "${target}" ]] && cmp -s "${SOURCE}" "${target}"; then
     log_info "codex-review already up to date at ${target}. Nothing to do."
+    warn_environment
     exit 0
   fi
 
@@ -105,12 +115,7 @@ main() {
     cmp -s "${SOURCE}" "${target}" || die "Install failed: ${target} differs from ${SOURCE}."
     log_info "codex-review installed: ${target}"
   fi
-
-  case ":${PATH}:" in
-    *":${INSTALL_DIR}:"*) ;;
-    *) log_warn "${INSTALL_DIR} is not on PATH." ;;
-  esac
-  command -v codex >/dev/null 2>&1 || log_warn "codex is not on PATH; codex-review needs it at run time."
+  warn_environment
 }
 
 main "$@"

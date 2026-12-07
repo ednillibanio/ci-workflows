@@ -71,6 +71,8 @@ case "${mode}" in
   editdirty) echo "more" >>"${dir}/a.sh"; printf 'VERDICT: APPROVE\n' >"${out}" ;;
   edituntracked) echo "more" >>"${dir}/notes.txt"; printf 'VERDICT: APPROVE\n' >"${out}" ;;
   stage) git -C "${dir}" add a.sh; printf 'VERDICT: APPROVE\n' >"${out}" ;;
+  flag) git -C "${dir}" update-index --assume-unchanged a.sh; printf 'VERDICT: APPROVE\n' >"${out}" ;;
+  relink) ln -sfn b.txt "${dir}/link"; printf 'VERDICT: APPROVE\n' >"${out}" ;;
   fail) echo "boom" >&2; exit 7 ;;
   noanswer) : ;;
 esac
@@ -177,6 +179,20 @@ assert_eq "edit to an untracked file: exit 3" "${RC}" "3"
 run stage --cd "${REPO}" --brief "${WORK}/brief.md" --topic t8
 assert_eq "staging a file: exit 3" "${RC}" "3"
 git -C "${REPO}" reset -q --hard
+
+# Index flags and untracked symlinks, including a dangling one.
+run flag --cd "${REPO}" --brief "${WORK}/brief.md" --topic t11
+assert_eq "index flag changed: exit 3" "${RC}" "3"
+git -C "${REPO}" update-index --no-assume-unchanged a.sh
+echo same >"${REPO}/a.txt"
+echo same >"${REPO}/b.txt"
+ln -s a.txt "${REPO}/link"
+ln -s missing "${REPO}/dangling"
+run approve --cd "${REPO}" --brief "${WORK}/brief.md" --topic t11
+assert_eq "dangling symlink: exit 0" "${RC}" "0"
+run relink --cd "${REPO}" --brief "${WORK}/brief.md" --topic t11
+assert_eq "symlink retargeted to identical content: exit 3" "${RC}" "3"
+rm -f "${REPO}/a.txt" "${REPO}/b.txt" "${REPO}/link" "${REPO}/dangling"
 rm -f "${REPO}/notes.txt"
 
 # --- preconditions ------------------------------------------------------------------
@@ -235,6 +251,7 @@ RC=0
 OUT="$("${INSTALL}" --install-dir="${DEST}" 2>&1)" || RC=$?
 assert_eq "install 2nd: exit 0" "${RC}" "0"
 assert_contains "install 2nd: nothing to do" "${OUT}" "Nothing to do"
+assert_contains "install 2nd: still warns about PATH" "${OUT}" "is not on PATH"
 assert_eq "install 2nd: file untouched" "$(file_id "${DEST}/codex-review")" "${before}"
 echo "# stale" >>"${DEST}/codex-review"
 RC=0

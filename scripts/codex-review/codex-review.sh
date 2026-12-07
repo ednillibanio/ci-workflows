@@ -10,9 +10,10 @@
 #   - codex exec runs with --sandbox read-only in the worktree, with an
 #     allowlisted environment (no GitHub tokens and no cloud or
 #     infrastructure credentials reach Codex);
-#   - HEAD, `git status --porcelain`, the index, tracked changes and the
-#     contents of untracked files are compared before and after the run; any
-#     change fails the review (exit 3);
+#   - HEAD, `git status --porcelain`, the index and its flags, tracked
+#     changes and untracked files (symlinks by target) are compared before and
+#     after the run; any change there fails the review (exit 3). Ignored files
+#     and the contents of submodules are not compared;
 #   - a fixed preamble (read-only rules, base/HEAD, finding format, verdict
 #     line) is prepended to the brief;
 #   - the last non-empty line of the answer must be exactly
@@ -183,16 +184,31 @@ validate_args() {
     die ".agent-runs/ is not ignored by git in ${WORKTREE}; add '/.agent-runs/' to its .gitignore."
 }
 
-# State of the worktree: HEAD, status, the staged and unstaged diffs, and the
-# contents of untracked, non-ignored files. Hashing the diffs catches a new
-# edit to a file that was already modified, which status alone misses.
+# State of the worktree: HEAD, status, index entries and their flags, the
+# staged and unstaged diffs, and each untracked, non-ignored path. Hashing the
+# diffs catches a new edit to a file that was already modified, which status
+# alone misses. Not covered: ignored files and the contents of submodules.
 snapshot() {
   git -C "${WORKTREE}" rev-parse HEAD
   git -C "${WORKTREE}" status --porcelain --untracked-files=all
+  git -C "${WORKTREE}" ls-files --stage | git hash-object --stdin
+  git -C "${WORKTREE}" ls-files -v | git hash-object --stdin
   git -C "${WORKTREE}" diff --cached --binary | git hash-object --stdin
   git -C "${WORKTREE}" diff --binary | git hash-object --stdin
-  git -C "${WORKTREE}" ls-files -z --others --exclude-standard |
-    xargs -0 git -C "${WORKTREE}" hash-object --
+  untracked_state | git hash-object --stdin
+}
+
+# One line per untracked, non-ignored path: a symlink by its target (never
+# followed, so a dangling link is fine), a file by its content hash.
+untracked_state() {
+  local path
+  while IFS= read -r -d '' path; do
+    if [[ -L "${WORKTREE}/${path}" ]]; then
+      printf 'link %s -> %s\n' "${path}" "$(readlink "${WORKTREE}/${path}")"
+    else
+      printf 'file %s %s\n' "${path}" "$(git -C "${WORKTREE}" hash-object -- "${path}")"
+    fi
+  done < <(git -C "${WORKTREE}" ls-files -z --others --exclude-standard)
 }
 
 # Next review round for TOPIC: highest existing NNN + 1.
