@@ -1,0 +1,30 @@
+# Text file format for this repository. Adapted from the base repository's .editorconfig.
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+trim_trailing_whitespace = true
+indent_style = space
+indent_size = 2
+
+[Makefile]
+indent_style = tab
+
+[*.sh]
+indent_size = 2
+
+# Indented with tabs, like its upstream source, so diffs against it stay clean.
+[scripts/check_exec_bit.sh]
+indent_style = tab
+
+# markdownlint owns Markdown indentation (for example, continuation lines of numbered lists).
+[*.md]
+indent_style = unset
+indent_size = unset
+
+# License text is kept verbatim.
+[LICENSE]
+indent_style = unset
+indent_size = unset

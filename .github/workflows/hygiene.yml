@@ -13,9 +13,22 @@ jobs:
   hygiene:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           repository: ${{ github.repository }}
-      - uses: pre-commit/action@2c7b3805fd2a0fd8c1884dcaebf91fc102a13ecd
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
         with:
-          extra_args: --all-files --config ${{ inputs.pre-commit-config }}
+          python-version: "3.13"
+      - name: Install pre-commit
+        run: python -m pip install --disable-pip-version-check pre-commit==4.7.0
+      # Pull request caches are scoped to the pull request ref and cannot replace the cache of
+      # the base branch.
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
+        with:
+          path: ~/.cache/pre-commit
+          key: pre-commit-${{ runner.os }}-${{ hashFiles(inputs.pre-commit-config) }}
+      - name: pre-commit run --all-files
+        env:
+          PRE_COMMIT_CONFIG: ${{ inputs.pre-commit-config }}
+        run: pre-commit run --all-files --show-diff-on-failure --config "$PRE_COMMIT_CONFIG"
