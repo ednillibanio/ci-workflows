@@ -125,4 +125,18 @@ Never, without explicit request:
 - create, move or delete a tag;
 - change repository settings on GitHub;
 - commit secrets, environment configuration or internal data;
-- act on another repository.
+- change another repository (see below).
+
+## Other repositories
+
+Other repositories of the maintainer, consumers included, may be read and analyzed: files, issues,
+pull requests, CI runs and logs. Work they need is delegated by opening an issue there, with the
+context, what to do and when it is done, linked back to the issue here. Opening that issue needs no
+separate approval.
+
+Never change another repository: no branches, commits, pushes, pull requests, merges, tags,
+releases, settings, or edits and closures of existing issues. That repository's own session does
+the work. If its own rules are stricter, follow them.
+
+Consumer impact, such as a new SHA to pin or a new permission on a caller job, is documented in the
+operator guide here and delegated to each affected consumer with an issue in its repository.
