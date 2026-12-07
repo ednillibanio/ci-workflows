@@ -36,8 +36,9 @@ machine wait for the maintainer's confirmation at the end of the iteration.
 
 | Command | Result |
 | --- | --- |
-| `bash scripts/codex-review/test_codex_review.sh` (Bash 5.3, macOS) | 66 passed, 0 failed |
-| Same, with Bash 3.2 first in `PATH` | 66 passed, 0 failed |
+| `bash scripts/codex-review/test_codex_review.sh` (Bash 5.3, macOS) | 71 passed, 0 failed |
+| Same, with Bash 3.2 first in `PATH` | 71 passed, 0 failed |
+| Ported helper against the real Codex (`codex-cli` 0.174.0), this branch, rounds 001 and 002 | ran end to end: records saved, worktree unchanged, exit 2 with findings (see Review) |
 | `./tests/test_hooks.sh` | 19 cases passed |
 | `pre-commit run --all-files` | passed, ShellCheck included |
 | CI on the pull request | |
@@ -63,6 +64,17 @@ machine wait for the maintainer's confirmation at the end of the iteration.
   - exit 4 for a missing answer was untested: new fake-codex mode and test.
 - Ignored files are outside the worktree check, by design: the records directory is ignored and is
   written during the run.
+- `technical-documentation` audit, last, on the module README: the exit table lacked the new
+  causes, and installation had no validation step (both fixed). The audit also flagged the
+  "last run against `codex-cli` 0.174.0" claim as unproven, which led to the real runs below.
+- The ported helper reviewing this branch with the real Codex:
+  - round 001, CHANGES REQUESTED: index flags and untracked symlinks escaped the snapshot, and a
+    dangling symlink broke it (fixed, with tests); dirty submodule contents are not compared
+    (documented); `install.sh` skipped its warnings when nothing changed (fixed);
+  - round 002, CHANGES REQUESTED: the exec bit of untracked files was not compared (fixed, with a
+    test). Edits to files flagged `assume-unchanged` or `skip-worktree`, and symlink targets that
+    differ only in trailing newlines, are documented as limits. The read-only sandbox is the main
+    guard and the snapshot is a backstop, so no round 003 was run for these.
 
 ## Follow-ups
 

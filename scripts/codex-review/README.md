@@ -13,8 +13,10 @@ What it enforces:
 - `codex exec --sandbox read-only` in the worktree; HEAD, `git status`,
   the index and its flags, the staged and unstaged diffs and the untracked
   files (symlinks by target) are compared before and after, and any change
-  there fails the review. Ignored files and the contents of submodules are
-  not compared;
+  there fails the review. This is a backstop to the read-only sandbox, not
+  a complete guard: ignored files, the contents of submodules, edits to files
+  flagged `assume-unchanged` or `skip-worktree`, and symlink targets that
+  differ only in trailing newlines are not compared;
 - an allowlisted environment for Codex (see [Variables](#variables)): no
   GitHub tokens and no cloud or infrastructure credentials reach it;
 - a fixed preamble before the brief (read-only rules, branch/HEAD/base,

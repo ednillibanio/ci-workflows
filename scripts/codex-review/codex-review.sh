@@ -12,8 +12,8 @@
 #     infrastructure credentials reach Codex);
 #   - HEAD, `git status --porcelain`, the index and its flags, tracked
 #     changes and untracked files (symlinks by target) are compared before and
-#     after the run; any change there fails the review (exit 3). Ignored files
-#     and the contents of submodules are not compared;
+#     after the run; any change there fails the review (exit 3). This is a
+#     backstop to the read-only sandbox, with the limits listed at snapshot();
 #   - a fixed preamble (read-only rules, base/HEAD, finding format, verdict
 #     line) is prepended to the brief;
 #   - the last non-empty line of the answer must be exactly
@@ -187,7 +187,10 @@ validate_args() {
 # State of the worktree: HEAD, status, index entries and their flags, the
 # staged and unstaged diffs, and each untracked, non-ignored path. Hashing the
 # diffs catches a new edit to a file that was already modified, which status
-# alone misses. Not covered: ignored files and the contents of submodules.
+# alone misses. The read-only sandbox is the main guard; this check is a
+# backstop. Not covered: ignored files, the contents of submodules, edits to
+# files flagged assume-unchanged or skip-worktree, and symlink targets that
+# differ only in trailing newlines.
 snapshot() {
   git -C "${WORKTREE}" rev-parse HEAD
   git -C "${WORKTREE}" status --porcelain --untracked-files=all
@@ -199,14 +202,17 @@ snapshot() {
 }
 
 # One line per untracked, non-ignored path: a symlink by its target (never
-# followed, so a dangling link is fine), a file by its content hash.
+# followed, so a dangling link is fine), a file by its exec bit and content
+# hash.
 untracked_state() {
   local path
   while IFS= read -r -d '' path; do
     if [[ -L "${WORKTREE}/${path}" ]]; then
       printf 'link %s -> %s\n' "${path}" "$(readlink "${WORKTREE}/${path}")"
     else
-      printf 'file %s %s\n' "${path}" "$(git -C "${WORKTREE}" hash-object -- "${path}")"
+      local mode="644"
+      [[ -x "${WORKTREE}/${path}" ]] && mode="755"
+      printf 'file %s %s %s\n' "${mode}" "${path}" "$(git -C "${WORKTREE}" hash-object -- "${path}")"
     fi
   done < <(git -C "${WORKTREE}" ls-files -z --others --exclude-standard)
 }

@@ -73,6 +73,7 @@ case "${mode}" in
   stage) git -C "${dir}" add a.sh; printf 'VERDICT: APPROVE\n' >"${out}" ;;
   flag) git -C "${dir}" update-index --assume-unchanged a.sh; printf 'VERDICT: APPROVE\n' >"${out}" ;;
   relink) ln -sfn b.txt "${dir}/link"; printf 'VERDICT: APPROVE\n' >"${out}" ;;
+  chmodx) chmod +x "${dir}/a.txt"; printf 'VERDICT: APPROVE\n' >"${out}" ;;
   fail) echo "boom" >&2; exit 7 ;;
   noanswer) : ;;
 esac
@@ -192,6 +193,8 @@ run approve --cd "${REPO}" --brief "${WORK}/brief.md" --topic t11
 assert_eq "dangling symlink: exit 0" "${RC}" "0"
 run relink --cd "${REPO}" --brief "${WORK}/brief.md" --topic t11
 assert_eq "symlink retargeted to identical content: exit 3" "${RC}" "3"
+run chmodx --cd "${REPO}" --brief "${WORK}/brief.md" --topic t11
+assert_eq "untracked file made executable: exit 3" "${RC}" "3"
 rm -f "${REPO}/a.txt" "${REPO}/b.txt" "${REPO}/link" "${REPO}/dangling"
 rm -f "${REPO}/notes.txt"
 
