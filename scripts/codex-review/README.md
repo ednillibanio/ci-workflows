@@ -73,10 +73,10 @@ review round for that topic: 001, 002, ...
 | Exit | Meaning |
 | --- | --- |
 | 0 | `VERDICT: APPROVE` |
-| 1 | usage or precondition error (bad flag, not a git worktree, unknown base, `.agent-runs/` not ignored, `codex` missing) |
+| 1 | usage or precondition error (bad flag, missing or empty brief, not a git worktree, unknown base, `.agent-runs/` not ignored, `codex` missing) |
 | 2 | `VERDICT: CHANGES REQUESTED` |
 | 3 | worktree changed during the review |
-| 4 | missing or invalid verdict line |
+| 4 | no answer, or a missing or invalid verdict line |
 | 5 | `codex exec` failed |
 
 ## Usage
@@ -85,7 +85,17 @@ Install (or update) from a checkout of this repository:
 
 ```bash
 ./scripts/codex-review/install.sh
-./scripts/codex-review/install.sh --install-dir=/tmp/bin --dry-run
+./scripts/codex-review/install.sh --install-dir /tmp/bin --dry-run
+```
+
+The first command copies `codex-review.sh` to `~/.local/bin/codex-review` with
+mode `0755`. Running it again changes nothing when the installed copy is
+identical, and replaces it when it differs. It warns when the install
+directory is not on `PATH` or `codex` is missing. To check the result:
+
+```bash
+command -v codex-review
+codex-review --help
 ```
 
 Prepare a repository that will be reviewed (once):
