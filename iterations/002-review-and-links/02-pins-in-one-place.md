@@ -1,6 +1,6 @@
 # Stage 02: pins in one place
 
-Iteration: [002](README.md). Pull request: to be opened. Branch: `docs/19-pins-in-one-place`.
+Iteration: [002](README.md). Pull request: #23. Branch: `docs/19-pins-in-one-place`.
 
 ## Scope
 
