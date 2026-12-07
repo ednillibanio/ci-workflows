@@ -27,7 +27,7 @@ to it, and remove the operator guide's claim about another repository's plan (#1
 | `pre-commit run --all-files` | passed |
 | `git ls-remote https://github.com/ednillibanio/ci-workflows 'refs/tags/v0.1.1^{}'` | `33e50d2f8f810066af1b2aa0f1637c3bef2362dd` |
 | `git grep -e 5f600f1 -e 'v0\.1\.' -e 33e50d2` outside iteration 001 | only the current pins and migration notes |
-| CI on the pull request | |
+| CI on the pull request | all 16 checks green on #23 |
 
 ## Review
 

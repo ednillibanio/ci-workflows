@@ -117,3 +117,5 @@ jobs:
         run: python -m pip install --disable-pip-version-check pre-commit==4.7.0
       - name: tests/test_hooks.sh
         run: ./tests/test_hooks.sh
+      - name: scripts/codex-review/test_codex_review.sh
+        run: bash scripts/codex-review/test_codex_review.sh

@@ -14,8 +14,8 @@ pins in one place.
 | Stage | Scope | Pull request | Status |
 | --- | --- | --- | --- |
 | [01 Review flow](01-review-flow.md) | Review order in `AGENTS.md` and `CONTRIBUTING.md`; comments on pull requests in other repositories (#18, #16) | #22 | done |
-| [02 Pins in one place](02-pins-in-one-place.md) | `README.md` and the operator guide point to a new "Current pins" section in the operator guide (#19) | #23 | in progress |
-| 03 `codex-review` port | `scripts/codex-review/`, `PROVENANCE.md`, tests in CI (#7) | — | planned |
+| [02 Pins in one place](02-pins-in-one-place.md) | `README.md` and the operator guide point to a new "Current pins" section in the operator guide (#19) | #23 | done |
+| [03 `codex-review` port](03-codex-review-port.md) | `scripts/codex-review/`, `PROVENANCE.md`, tests in CI (#7) | — | in progress |
 | 04 Reusable lychee job | Reusable link check workflow, test caller, operator guide (#5) | — | planned |
 | 05 Closure | Review flow follow-up, backlog, closure | — | planned |
 
