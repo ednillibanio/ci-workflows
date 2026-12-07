@@ -1,6 +1,6 @@
 # Stage 03: `codex-review` port
 
-Iteration: [002](README.md). Pull request: to be opened. Branch: `feat/7-codex-review`.
+Iteration: [002](README.md). Pull request: #24. Branch: `feat/7-codex-review`.
 
 ## Scope
 
