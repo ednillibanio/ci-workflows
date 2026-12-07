@@ -1,6 +1,6 @@
 # Stage 01: review flow
 
-Iteration: [002](README.md). Pull request: to be opened. Branch: `docs/18-review-flow`.
+Iteration: [002](README.md). Pull request: #22. Branch: `docs/18-review-flow`.
 
 ## Scope
 
